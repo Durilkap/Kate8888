@@ -21,6 +21,11 @@ CROP = {'t2': 'crop=880:1564:160:309',
 # как в дне 10, версия 4 (куратор: без засвета; Катя: без тумана, чётче)
 GRADE = "colortemperature=temperature=5600:mix=0.5,colorlevels=rimin=0.06:gimin=0.06:bimin=0.06,curves=all='0/0 0.25/0.21 0.5/0.48 0.8/0.76 1/0.93',eq=contrast=1.08:saturation=1.1,unsharp=5:5:0.9:5:5:0"
 # блоки: (дубль, начало, конец) в тишине между фразами (огибающая громкости 30.11)
+# запись экрана (Катя 30.11, ChatGPT, 8,1 с, 1320x2868): срезаны статус-бар, заголовок папки «Работа» (проверка: история и
+# работа в кадр не попадают) и поле ввода с названием сервиса (проверка: реклама); замедлена до 0,56 (текст читается, ролик 45 с).
+# Вставляется после блока 3 «Смотрите, проверила на примере»; звук на это время тихий (музыку Катя ставит в Instagram).
+SCREEN = ('work/r48/screen/s1.mp4', 'crop=1254:2230:33:330', 0.56)
+SCREEN_AFTER = 3
 SECTIONS = [
     ('t2', 1.13, 5.32),    # «Короче, я удалю это видео через 24 часа, потому что мужчины мне этого не простят»
     ('t4', 5.56, 11.02),   # «Сколько раз вы гадали... красные флаги были уже в первой переписке»
@@ -82,7 +87,18 @@ def main():
     takes = sorted({s[0] for s in SECTIONS})
     idx = {k: n for n, k in enumerate(takes)}
     fc, tl, t, n = [], [], 0.0, 0
+    scr_i = len(takes)
     for si, (take, a0, b0) in enumerate(SECTIONS):
+        if si == SCREEN_AFTER + 1:
+            src, crop, sp = SCREEN
+            dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src],
+                                       capture_output=True, text=True).stdout) / sp
+            dur = round(round(dur * 30) / 30, 4)
+            fc.append(f"[{scr_i}:v]setpts=PTS/{sp},scale=in_range=full:out_range=full,{crop},scale=1080:1920:flags=lanczos,"
+                      f"scale=in_range=full:out_range=tv,format=yuv420p,fps=30,trim=duration={dur},setpts=PTS-STARTPTS[v{n}];"
+                      f"[0:a]atrim=0:{dur},asetpts=PTS-STARTPTS,volume=0[a{n}];")
+            tl.append({'take': 'screen', 'section': 'screen', 'src': [0, dur], 'out': [round(t, 4), round(t + dur, 4)]})
+            t += dur; n += 1
         for a, b in section_pieces(take, a0, b0):
             x = idx[take]
             fc.append(f"[{x}:v]trim={a:.4f}:{b:.4f},setpts=PTS-STARTPTS,{vchain(take)}[v{n}];"
@@ -90,7 +106,7 @@ def main():
             tl.append({'take': take, 'section': si, 'src': [a, b], 'out': [round(t, 4), round(t + b - a, 4)]})
             t += b - a; n += 1
     fc.append(''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[v][a0];[a0]highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11[a]')
-    inputs = sum((['-i', TAKE.format(k)] for k in takes), [])
+    inputs = sum((['-i', TAKE.format(k)] for k in takes), []) + ['-i', SCREEN[0]]
     subprocess.run(['ffmpeg', '-v', 'error', '-y'] + inputs + ['-filter_complex', ''.join(fc), '-map', '[v]', '-map', '[a]',
                     '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-color_range', 'tv', '-colorspace', 'bt709',
                     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',

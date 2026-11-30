@@ -90,7 +90,10 @@ def main():
         a, b = bounds[i], bounds[i + 1]; best = 1920
         nj = max(10, int((b - a) / 0.2))
         for j in range(nj):
-            cap.set(cv2.CAP_PROP_POS_MSEC, (a + (b - a) * (j + 0.5) / nj) * 1000); ok, fr = cap.read()
+            tt = a + (b - a) * (j + 0.5) / nj
+            if any(x['take'] == 'screen' and x['out'][0] <= tt <= x['out'][1] for x in TL):
+                continue  # на записи экрана лица нет
+            cap.set(cv2.CAP_PROP_POS_MSEC, tt * 1000); ok, fr = cap.read()
             if not ok: continue
             h, w = fr.shape[:2]; sm = cv2.resize(fr, (w // 3, h // 3))
             if det is None: det = cv2.FaceDetectorYN_create('work/models/yunet.onnx', '', (w // 3, h // 3), 0.5, 0.3, 50)
@@ -102,6 +105,7 @@ def main():
     ts = ("// Титры и блоки рилса 48 (tools/cards_r48.py).\nimport {Card} from './WordCaptions';\n\n"
           f"export const FLAGI_FRAMES = {total};\nexport const FLAGI_CUTS: number[] = {json.dumps(cuts)};\n"
           f"export const FLAGI_JUMPS: number[] = {json.dumps(jumps)};\n"
+          f"export const FLAGI_SCREEN: number[] = {json.dumps([round(v * FPS) for x in TL if x['take'] == 'screen' for v in x['out']])};\n"
           f"export const FLAGI_HEADTOP: number[] = {json.dumps(tops)};\nexport const FLAGI_CTA = {spoiler};\n"
           "export const FLAGI_CARDS: Card[] = " + json.dumps(cards, ensure_ascii=False) + ";\n")
     open('src/FlagiCards.ts', 'w', encoding='utf-8').write(ts)

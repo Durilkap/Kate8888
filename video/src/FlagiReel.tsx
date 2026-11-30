@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, interpolate, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
 import {RED} from './SerijaReel';
 import {useMontserrat, WordCaptions} from './WordCaptions';
-import {FLAGI_CARDS, FLAGI_CUTS, FLAGI_FRAMES, FLAGI_HEADTOP, FLAGI_JUMPS, FLAGI_CTA} from './FlagiCards';
+import {FLAGI_CARDS, FLAGI_CUTS, FLAGI_FRAMES, FLAGI_HEADTOP, FLAGI_JUMPS, FLAGI_CTA, FLAGI_SCREEN} from './FlagiCards';
 
 // Рилс 48 (челлендж Лилии, день 12, 30.11): «Удалю это видео через 24 часа ⏳», бонус ФЛАГИ.
 // Два дубля (t2 ближе, t4 с красным топом) чередуются по блокам речи, паузы вырезаны (tools/prepare_r48.py).
@@ -25,7 +25,9 @@ export const FlagiReel: React.FC = () => {
   const punch = i === 0 ? 0 : interpolate(f, [FLAGI_CUTS[i], FLAGI_CUTS[i] + 5], [0.035, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   const push = interpolate(f, [FLAGI_CUTS[i], FLAGI_CUTS[i + 1]], [0, 0.02], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const alt = FLAGI_JUMPS.filter((j) => j > FLAGI_CUTS[i] && j <= f).length % 2 === 1 ? ALT : 0;
-  const sc = 1 + push + punch + alt;
+  // запись экрана: без приближения (текст ответа целиком), подпись «пример», титров нет
+  const inScreen = f >= FLAGI_SCREEN[0] && f < FLAGI_SCREEN[1];
+  const sc = inScreen ? 1 : 1 + push + punch + alt;
   // текст над головой с зазором (куратор 26.11: не на лбу), по самому крупному плану блока
   const textBottom = 768 + (FLAGI_HEADTOP[i] - 768) * (1.02 + ALT) - 26;
   const HOOK_TO = FLAGI_CUTS[1];
@@ -36,14 +38,23 @@ export const FlagiReel: React.FC = () => {
     <AbsoluteFill style={{backgroundColor: '#000', overflow: 'hidden'}}>
       <OffthreadVideo src={staticFile('r48/talk.mp4')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${sc.toFixed(4)})`, transformOrigin: '50% 40%'}} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.22) 80%, rgba(0,0,0,0.05) 100%)'}} />
-      {head ? (
+      {head && !inScreen ? (
         <div style={{position: 'absolute', top: textBottom, left: 50, right: 50, transform: `translateY(-100%) scale(${(0.9 + 0.1 * Math.min(1, head.a)).toFixed(3)})`, transformOrigin: '50% 100%',
           opacity: Math.min(1, head.a * 1.5), textAlign: 'center', fontFamily: FONT, fontWeight: 800, color: '#fff', textShadow: GLOW,
           fontSize: head.size, lineHeight: 1.15, textWrap: 'balance'} as React.CSSProperties}>
           {head.text === FLAGI_HOOK ? (<>Удалю это видео<br />через 24 часа ⏳</>) : (<>Пиши <span style={{background: RED, padding: '0 14px', borderRadius: 12}}>ФЛАГИ</span> в комментариях 👇<br />Только 24 часа ⏳</>)}
         </div>
       ) : null}
-      <WordCaptions cards={FLAGI_CARDS} total={FLAGI_FRAMES} ready={ready} accent={RED} plate top={1330} size={60} />
+      {inScreen ? (
+        <div style={{position: 'absolute', top: 70, left: 0, right: 0, textAlign: 'center'}}>
+          <span style={{display: 'inline-block', background: 'rgba(20,20,20,0.82)', color: '#fff', fontFamily: FONT, fontWeight: 800, fontSize: 40, lineHeight: 1.2,
+            padding: '14px 30px', borderRadius: 40}}>
+            Пример: <span style={{color: '#ff6b6b'}}>переписка придуманная</span>
+          </span>
+        </div>
+      ) : (
+        <WordCaptions cards={FLAGI_CARDS} total={FLAGI_FRAMES} ready={ready} accent={RED} plate top={1330} size={60} />
+      )}
     </AbsoluteFill>
   );
 };
