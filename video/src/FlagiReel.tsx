@@ -1,0 +1,49 @@
+import React from 'react';
+import {AbsoluteFill, Easing, interpolate, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {RED} from './SerijaReel';
+import {useMontserrat, WordCaptions} from './WordCaptions';
+import {FLAGI_CARDS, FLAGI_CUTS, FLAGI_FRAMES, FLAGI_HEADTOP, FLAGI_JUMPS, FLAGI_CTA} from './FlagiCards';
+
+// Рилс 48 (челлендж Лилии, день 12, 30.11): «Удалю это видео через 24 часа ⏳», бонус ФЛАГИ.
+// Два дубля (t2 ближе, t4 с красным топом) чередуются по блокам речи, паузы вырезаны (tools/prepare_r48.py).
+// Вверху у головы: хук весь первый блок (внизу его не дублируем, куратор 26.11), в конце призыв «Пиши ФЛАГИ»;
+// внизу титры по словам (tools/cards_r48.py). Запись экрана вставляется после «Смотрите, проверила на примере».
+
+export {FLAGI_FRAMES};
+const GLOW = '0 2px 10px rgba(0,0,0,0.7), 0 0 3px rgba(0,0,0,0.85), 0 0 28px rgba(0,0,0,0.45)';
+const FONT = 'Montserrat, "Noto Color Emoji", sans-serif';
+export const FLAGI_HOOK = 'Удалю это видео через 24 часа ⏳';
+const CTA = 'Пиши ФЛАГИ в комментариях 👇 Только 24 часа ⏳';
+const ALT = 0.06;
+// хук держим весь первый блок
+
+export const FlagiReel: React.FC = () => {
+  const ready = useMontserrat();
+  const f = useCurrentFrame();
+  let i = 0;
+  while (i < FLAGI_CUTS.length - 2 && f >= FLAGI_CUTS[i + 1]) i++;
+  const punch = i === 0 ? 0 : interpolate(f, [FLAGI_CUTS[i], FLAGI_CUTS[i] + 5], [0.035, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const push = interpolate(f, [FLAGI_CUTS[i], FLAGI_CUTS[i + 1]], [0, 0.02], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const alt = FLAGI_JUMPS.filter((j) => j > FLAGI_CUTS[i] && j <= f).length % 2 === 1 ? ALT : 0;
+  const sc = 1 + push + punch + alt;
+  // текст над головой с зазором (куратор 26.11: не на лбу), по самому крупному плану блока
+  const textBottom = 768 + (FLAGI_HEADTOP[i] - 768) * (1.02 + ALT) - 26;
+  const HOOK_TO = FLAGI_CUTS[1];
+  const hookA = interpolate(f, [HOOK_TO - 6, HOOK_TO], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const qA = interpolate(f, [FLAGI_CTA - 2, FLAGI_CTA + 6], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.5))});
+  const head = f < HOOK_TO ? {text: FLAGI_HOOK, a: hookA, size: 64} : f >= FLAGI_CTA - 2 ? {text: CTA, a: qA, size: 56} : null;
+  return (
+    <AbsoluteFill style={{backgroundColor: '#000', overflow: 'hidden'}}>
+      <OffthreadVideo src={staticFile('r48/talk.mp4')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${sc.toFixed(4)})`, transformOrigin: '50% 40%'}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.22) 80%, rgba(0,0,0,0.05) 100%)'}} />
+      {head ? (
+        <div style={{position: 'absolute', top: textBottom, left: 50, right: 50, transform: `translateY(-100%) scale(${(0.9 + 0.1 * Math.min(1, head.a)).toFixed(3)})`, transformOrigin: '50% 100%',
+          opacity: Math.min(1, head.a * 1.5), textAlign: 'center', fontFamily: FONT, fontWeight: 800, color: '#fff', textShadow: GLOW,
+          fontSize: head.size, lineHeight: 1.15, textWrap: 'balance'} as React.CSSProperties}>
+          {head.text === FLAGI_HOOK ? (<>Удалю это видео<br />через 24 часа ⏳</>) : (<>Пиши <span style={{background: RED, padding: '0 14px', borderRadius: 12}}>ФЛАГИ</span> в комментариях 👇<br />Только 24 часа ⏳</>)}
+        </div>
+      ) : null}
+      <WordCaptions cards={FLAGI_CARDS} total={FLAGI_FRAMES} ready={ready} accent={RED} plate top={1330} size={60} />
+    </AbsoluteFill>
+  );
+};
