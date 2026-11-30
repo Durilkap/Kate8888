@@ -25,7 +25,8 @@ GRADE = "colortemperature=temperature=5600:mix=0.5,colorlevels=rimin=0.06:gimin=
 # работа в кадр не попадают) и поле ввода с названием сервиса (проверка: реклама); замедлена до 0,56 (текст читается, ролик 45 с).
 # Вставляется после блока 3 «Смотрите, проверила на примере»; звук на это время тихий (музыку Катя ставит в Instagram).
 SCREEN = ('work/r48/screen/s1.mp4', 'crop=1254:2230:33:330', 0.56)
-SCREEN_AFTER = 3
+SCREEN_AFTER = None  # Катя 30.11: «слова копируешь/вставляешь сделать поверх записи экрана, не нравится эта пауза»: запись экрана
+# теперь поверх голоса (src/FlagiReel.tsx, tools/cards_r48.py), в talk.mp4 не вставляется
 SECTIONS = [
     ('t2', 1.13, 5.32),    # «Короче, я удалю это видео через 24 часа, потому что мужчины мне этого не простят»
     ('t4', 5.56, 11.02),   # «Сколько раз вы гадали... красные флаги были уже в первой переписке»
@@ -102,7 +103,7 @@ def main():
     fc, tl, t, n = [], [], 0.0, 0
     scr_i = len(takes)
     for si, (take, a0, b0) in enumerate(SECTIONS):
-        if si == SCREEN_AFTER + 1:
+        if SCREEN_AFTER is not None and si == SCREEN_AFTER + 1:
             src, crop, sp = SCREEN
             dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src],
                                        capture_output=True, text=True).stdout) / sp

@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {RED} from './SerijaReel';
 import {useMontserrat, WordCaptions} from './WordCaptions';
 import {FLAGI_CARDS, FLAGI_CUTS, FLAGI_FRAMES, FLAGI_HEADTOP, FLAGI_JUMPS, FLAGI_CTA, FLAGI_SCREEN} from './FlagiCards';
@@ -25,7 +25,7 @@ export const FlagiReel: React.FC = () => {
   const punch = i === 0 ? 0 : interpolate(f, [FLAGI_CUTS[i], FLAGI_CUTS[i] + 5], [0.035, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   const push = interpolate(f, [FLAGI_CUTS[i], FLAGI_CUTS[i + 1]], [0, 0.02], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const alt = FLAGI_JUMPS.filter((j) => j > FLAGI_CUTS[i] && j <= f).length % 2 === 1 ? ALT : 0;
-  // запись экрана: без приближения (текст ответа целиком), подпись «пример», титров нет
+  // запись экрана поверх голоса (Катя 30.11: без паузы): подпись «пример», титры ниже, чтобы не закрывать ответ
   const inScreen = f >= FLAGI_SCREEN[0] && f < FLAGI_SCREEN[1];
   const sc = inScreen ? 1 : 1 + push + punch + alt;
   // текст над головой с зазором (куратор 26.11: не на лбу), по самому крупному плану блока
@@ -37,6 +37,9 @@ export const FlagiReel: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: '#000', overflow: 'hidden'}}>
       <OffthreadVideo src={staticFile('r48/talk.mp4')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${sc.toFixed(4)})`, transformOrigin: '50% 40%'}} />
+      <Sequence from={FLAGI_SCREEN[0]} durationInFrames={FLAGI_SCREEN[1] - FLAGI_SCREEN[0]}>
+        <OffthreadVideo src={staticFile('r48/screen.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      </Sequence>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.22) 80%, rgba(0,0,0,0.05) 100%)'}} />
       {head && !inScreen ? (
         <div style={{position: 'absolute', top: textBottom, left: 50, right: 50, transform: `translateY(-100%) scale(${(0.9 + 0.1 * Math.min(1, head.a)).toFixed(3)})`, transformOrigin: '50% 100%',
@@ -52,9 +55,11 @@ export const FlagiReel: React.FC = () => {
             Пример: <span style={{color: '#ff6b6b'}}>переписка придуманная</span>
           </span>
         </div>
-      ) : (
-        <WordCaptions cards={FLAGI_CARDS} total={FLAGI_FRAMES} ready={ready} accent={RED} plate top={1330} size={60} />
-      )}
+      ) : null}
+      {inScreen ? (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1580, bottom: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.62) 22%, rgba(0,0,0,0.7) 100%)'}} />
+      ) : null}
+      <WordCaptions cards={FLAGI_CARDS} total={FLAGI_FRAMES} ready={ready} accent={RED} plate top={inScreen ? 1660 : 1330} size={60} />
     </AbsoluteFill>
   );
 };

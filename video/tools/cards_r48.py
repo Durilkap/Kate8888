@@ -84,6 +84,18 @@ def main():
     jumps = [round(x['out'][0] * FPS) for x in TL]  # склейки (смена крупности)
     # верх головы по разделам (YuNet): верх рамки лица минус 0,15 её высоты (подобрано по кадрам 26.11), самое высокое за раздел;
     # куратор 26.11 («убрать субтитры со лба, поднять чуть выше»): проверяем каждые 0,2 с, а не 10 кадров на раздел
+    # запись экрана поверх голоса (Катя 30.11): со слова «Вставляешь» до начала призыва; скорость под эту длину
+    w0 = next(w['at'] for c in cards for l in c['lines'] for w in l['words'] if w['t'].lower().startswith('вставляешь'))
+    screen = [w0 - 2, cuts[5]]
+    dur = (screen[1] - screen[0]) / FPS
+    src = 'work/r48/screen/s1.mp4'
+    sd = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
+    sp = sd / dur
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-vf',
+                    f'setpts=PTS/{sp:.4f},scale=in_range=full:out_range=full,crop=1254:2230:33:330,scale=1080:1920:flags=lanczos,'
+                    f'scale=in_range=full:out_range=tv,format=yuv420p,fps=30,trim=duration={dur:.4f}',
+                    '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', 'public/r48/screen.mp4'], check=True)
+    print('запись экрана', screen, round(dur, 2), 'с, скорость', round(sp, 2))
     import cv2
     cap = cv2.VideoCapture(TALK); det = None; tops = []
     for i in range(len(STARTS)):
@@ -105,7 +117,7 @@ def main():
     ts = ("// Титры и блоки рилса 48 (tools/cards_r48.py).\nimport {Card} from './WordCaptions';\n\n"
           f"export const FLAGI_FRAMES = {total};\nexport const FLAGI_CUTS: number[] = {json.dumps(cuts)};\n"
           f"export const FLAGI_JUMPS: number[] = {json.dumps(jumps)};\n"
-          f"export const FLAGI_SCREEN: number[] = {json.dumps([round(v * FPS) for x in TL if x['take'] == 'screen' for v in x['out']])};\n"
+          f"export const FLAGI_SCREEN: number[] = {json.dumps(screen)};\n"
           f"export const FLAGI_HEADTOP: number[] = {json.dumps(tops)};\nexport const FLAGI_CTA = {spoiler};\n"
           "export const FLAGI_CARDS: Card[] = " + json.dumps(cards, ensure_ascii=False) + ";\n")
     open('src/FlagiCards.ts', 'w', encoding='utf-8').write(ts)
