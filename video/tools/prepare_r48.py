@@ -9,7 +9,7 @@
 «Копируешь...» t4, призыв t2. Границы блоков по провалам громкости между фразами (в обоих дублях); паузы внутри от 0,2 с
 вырезаны (порог -45 дБ, у слова 0,06 с). Цвет как в дне 10 (версия 4): теплее, без дымки, чётче.
 Кадр: t2 приближение 1,23 (меньше кровати слева), t4 приближение 1,23 (кровать слева за кадром).
-Пишет public/r48/talk.mp4 и public/r48/timeline.json. Использование (из video/): python3 tools/prepare_r48.py
+Пишет public/r48/talk.mp4 и public/r48/timeline.json. Использование (из video/): python3 tools/prepare_r48.py [--covers: только кадры обложек public/r48/cover*.jpg]
 """
 import json, os, subprocess
 import numpy as np
@@ -35,6 +35,8 @@ SECTIONS = [
     ('t2', 28.94, 33.20),  # «Пиши ФЛАГИ в комментариях, пришлю промт в директ. Только 24 часа»
 ]
 # кадры с закрытыми глазами на склейке: держим соседний кадр с открытыми глазами (с), звук не трогаем
+# обложки (30.11): паузы, спокойное лицо, губы сомкнуты, взгляд в камеру; рекомендую 1
+COVERS = [('t2', 33.7), ('t4', 31.35), ('t4', 0.6)]
 _ENV = {}
 
 
@@ -82,8 +84,19 @@ def vchain(take):
     return f"{CROP[take]},scale=1080:1920:flags=lanczos,{GRADE},scale=in_range=full:out_range=tv,format=yuv420p,fps=30"
 
 
+def covers():
+    for k, (take, t) in enumerate(COVERS, 1):
+        sfx = '' if k == 1 else str(k)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(t), '-i', TAKE.format(take), '-frames:v', '1', '-vf',
+                        f'scale=in_range=full:out_range=full,{CROP[take]},scale=1080:1920:flags=lanczos,{GRADE}', '-q:v', '2',
+                        f'public/r48/cover{sfx}.jpg'], check=True)
+
+
 def main():
     os.makedirs('public/r48', exist_ok=True)
+    import sys
+    if '--covers' in sys.argv:
+        return covers()
     takes = sorted({s[0] for s in SECTIONS})
     idx = {k: n for n, k in enumerate(takes)}
     fc, tl, t, n = [], [], 0.0, 0

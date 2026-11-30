@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Easing, interpolate, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
 import {RED} from './SerijaReel';
 import {useMontserrat, WordCaptions} from './WordCaptions';
 import {FLAGI_CARDS, FLAGI_CUTS, FLAGI_FRAMES, FLAGI_HEADTOP, FLAGI_JUMPS, FLAGI_CTA, FLAGI_SCREEN} from './FlagiCards';
@@ -55,6 +55,23 @@ export const FlagiReel: React.FC = () => {
       ) : (
         <WordCaptions cards={FLAGI_CARDS} total={FLAGI_FRAMES} ready={ready} accent={RED} plate top={1330} size={60} />
       )}
+    </AbsoluteFill>
+  );
+};
+
+// обложка: кадр из паузы (губы сомкнуты, взгляд в камеру), хук на рубашке в зоне, видной в сетке профиля (3:4)
+export const FlagiCover: React.FC<{img?: string}> = ({img = 'r48/cover.jpg'}) => {
+  useMontserrat();
+  return (
+    <AbsoluteFill style={{backgroundColor: '#000'}}>
+      <Img src={staticFile(img)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.42) 72%, rgba(0,0,0,0.3) 100%)'}} />
+      <div style={{position: 'absolute', top: 1150, left: 60, right: 60, textAlign: 'center', fontFamily: FONT, fontWeight: 800, color: '#fff', textShadow: GLOW}}>
+        <div style={{fontSize: 74, lineHeight: 1.12}}>Удалю это видео<br />через 24 часа ⏳</div>
+        <div style={{marginTop: 22}}>
+          <span style={{display: 'inline-block', background: RED, fontSize: 46, lineHeight: 1.2, padding: '10px 26px', borderRadius: 16}}>Красные флаги в его переписке</span>
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
