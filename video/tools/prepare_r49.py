@@ -26,6 +26,17 @@ STILLS = [
     ('work/r48/take/t4.mp4', 'shirt', 0.6, 'crop=880:1564:200:92', NEUTRAL),             # белая рубашка, красный топ (обложка 3 дня 12)
 ]
 CLIPS = []
+# Дни 2 и 3 (Катя 01.12 прислала: фото на улице, фото в коридоре, фото в студии, видео прогулки с собакой)
+# день 2 «леди»: улица (кожаная куртка с мехом, юбка, бордовые сапоги) и коридор (горчичный лонгслив, чёрные клёш)
+# день 3 «спортсменка»: студия (присед, красные легинсы) и прогулка с собакой
+# закрыто: номер машины и стенд у подъезда (pixel), в студии срезаны зеркало с фотографом, вывески за окном и коврик с названием студии
+NEW = 'work/r49/new'
+NEW_PHOTOS = [
+    ('p_street.jpg', 'street', (485, 640, 720, 1280), [(1150, 1130, 70, 30), (548, 915, 70, 75)]),
+    ('p_hall.jpg', 'hall', (200, 0, 1440, 2560), []),
+    ('p_gym.png', 'gym', (245, 350, 596, 1060), []),  # сверху зеркало без лица фотографа
+]
+NEW_CLIPS = [('v1.mp4', 'dog', 0.2, 2.4, 'crop=620:1102:100:0')]  # первые 2 с: идёт к камере; слева за кадром прохожий
 
 
 def main():
@@ -44,7 +55,26 @@ def main():
                         f'scale=in_range=full:out_range=full,{crop},scale=1080:1920:flags=lanczos,{g},'
                         f'scale=in_range=full:out_range=tv,format=yuv420p,fps=30',
                         '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
-    print('фото', len(PHOTOS), 'кадров', len(STILLS))
+    for f, n, (x, y, w, h), boxes in NEW_PHOTOS:
+        pix = ''.join(f"[b{i}]" for i in range(len(boxes)))
+        if boxes:
+            fc = '[0:v]split=' + str(len(boxes) + 1) + '[base]' + ''.join(f'[s{i}]' for i in range(len(boxes))) + ';'
+            for i, (bx, by, bw, bh) in enumerate(boxes):
+                fc += f'[s{i}]crop={bw}:{bh}:{bx}:{by},scale={max(2, bw // 10)}:{max(2, bh // 10)},scale={bw}:{bh}:flags=neighbor,gblur=sigma=3[b{i}];'
+            last = 'base'
+            for i, (bx, by, bw, bh) in enumerate(boxes):
+                fc += f'[{last}][b{i}]overlay={bx}:{by}[o{i}];'
+                last = f'o{i}'
+            fc += f'[{last}]crop={w}:{h}:{x}:{y},scale=1080:1920:flags=lanczos,{PHOTO}[out]'
+            args = ['-filter_complex', fc, '-map', '[out]']
+        else:
+            args = ['-vf', f'crop={w}:{h}:{x}:{y},scale=1080:1920:flags=lanczos,{PHOTO}']
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{NEW}/{f}'] + args + ['-q:v', '2', f'public/r49/{n}.jpg'], check=True)
+    for f, n, ss, d, crop in NEW_CLIPS:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f'{NEW}/{f}', '-an', '-vf',
+                        f'{crop},scale=1080:1920:flags=lanczos,{PHOTO},format=yuv420p,fps=30',
+                        '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
+    print('фото', len(PHOTOS), 'кадров', len(STILLS), 'новых фото', len(NEW_PHOTOS), 'видео', len(NEW_CLIPS))
 
 
 if __name__ == '__main__':
