@@ -60,6 +60,8 @@ V2_PLEAT = ('work/r49/new3/m2.mp4', 'v2_pleatv', 0.2, 4.0)
 # Катя 01.12 (кадр с феном не нравится) прислала ещё 5 видео в красном топе: везде фен или кривляние; без фена и со спокойным
 # лицом только 115,6-118,6 с в n1 (руки в волосах, губы сомкнуты)
 V2_RED2 = ('work/r49/new4/n1.mp4', 'v2_red2', 115.6, 3.0)
+# Катя: «поищи более удачный кадр с феном, где я танцую»: n4 21,4-24,4 с, фен над головой, улыбка, губы сомкнуты
+V2_RED3 = ('work/r49/new4/n4.mp4', 'v2_red3', 21.4, 3.0)
 V2_PHOTOS = [  # (файл, имя, crop x, y, w, h)
     ('g1.jpg', 'v2_pleat', (90, 0, 864, 1537)),      # бежевый топ, белая плиссе, красные туфли
     ('g2.jpg', 'v2_park', (512, 0, 4536, 8064)),     # комбинезон в принт, прогулка в парке (со спины)
@@ -74,10 +76,10 @@ def v2():
                         f'scale=in_range=full:out_range=full,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{SOFT},'
                         'scale=in_range=full:out_range=tv,format=yuv420p,fps=30',
                         '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
-    f, n, ss, d = V2_RED2
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f, '-an', '-vf',
-                    f'scale=1080:1920:flags=lanczos,{SOFT},format=yuv420p,fps=30',
-                    '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
+    for f, n, ss, d in (V2_RED2, V2_RED3):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f, '-an', '-vf',
+                        f'scale=1080:1920:flags=lanczos,{SOFT},format=yuv420p,fps=30',
+                        '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
     f, n, ss, d = V2_PLEAT
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f, '-an', '-vf',
                     f'scale=in_range=full:out_range=full,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{SOFT},'
