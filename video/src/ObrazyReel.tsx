@@ -16,12 +16,12 @@ type Shot = {src: string; len: number; vid?: boolean; z?: [number, number]; o?: 
 // z: приближение в начале и в конце; o: точка приближения в начале и в конце (деталь -> образ целиком)
 const HEAD = 176; // чёрная шапка с хуком над кадром (версия 2 Дня 1): текст не закрывает ни лицо, ни образ
 const DAYS: Record<number, {shots: Shot[]; top: number; tag?: string; slim?: boolean}> = {
-  // День 1, версия 2 (Катя 01.12: прошлые «короткие и непонятные»): образы целиком в движении, по 2,3-3 с, текст строкой сверху
+  // День 1, версия 2 (Катя 01.12: прошлые «короткие и непонятные»): образы целиком в движении, по 2,3-3 с, текст строкой сверху;
+  // версия 3 (Катя: «Убери фото, где я иду по лужам, и возраст тоже»): без улицы, хук без «в 42»
   1: {top: 0, slim: true, shots: [
     {src: 'r49/v2_ruffle.mp4', len: 75, vid: true, z: [1.0, 1.03]},
     {src: 'r49/v2_denim.mp4', len: 75, vid: true, z: [1.0, 1.03]},
     {src: 'r49/v2_pleat.jpg', len: 72, z: [1.05, 1.0], o: ['50% 60%', '50% 60%']},
-    {src: 'r49/street.jpg', len: 72, z: [1.05, 1.0], o: ['45% 55%', '45% 55%']},
     {src: 'r49/v2_knit.mp4', len: 75, vid: true, z: [1.0, 1.03]},
     {src: 'r49/hall.jpg', len: 72, z: [1.05, 1.0], o: ['50% 60%', '50% 60%']},
     {src: 'r49/v2_red.mp4', len: 69, vid: true, z: [1.0, 1.03]},
@@ -79,7 +79,7 @@ export const ObrazyReel: React.FC<{day?: number}> = ({day = 1}) => {
           <div style={{position: 'absolute', top: 0, height: HEAD, left: 30, right: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
             textAlign: 'center', fontFamily: FONT, fontWeight: 800, color: '#fff', fontSize: 52, lineHeight: 1.2}}>
             <div>
-            Показываю свои образы в 42,<br />пока не стану популярной{' '}
+            Показываю свои образы,<br />пока не стану популярной{' '}
             <span style={{display: 'inline-block', background: RED, padding: '0 16px', borderRadius: 12}}>День {day}</span>
             </div>
           </div>
