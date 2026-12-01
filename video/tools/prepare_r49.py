@@ -53,6 +53,10 @@ V2_CLIPS = [  # (файл, имя, начало, длительность): ли
     ('g3.mp4', 'v2_red', 11.8, 3.8),     # красный топ, чёрная юбка, взмах волосами
 ]
 V2_DOG = ('work/r49/new/v1.mp4', 'v2_dog', 0.0, 3.0, 'crop=620:1102:100:0')  # прогулка с собакой, прохожий слева срезан
+# Катя 01.12 прислала видео: идёт по ТЦ в горчичном лонгсливе (720x1280, 23 с); берём 5,4-9,4 с, где идёт к камере крупнее
+V2_MALL = ('work/r49/new3/m1.mp4', 'v2_mall', 5.4, 4.0)
+# Катя 01.12 прислала видео к фото у зеркала (бежевый топ, белая плиссе, красные туфли): идёт к зеркалу, 0,2-4,2 с
+V2_PLEAT = ('work/r49/new3/m2.mp4', 'v2_pleatv', 0.2, 4.0)
 V2_PHOTOS = [  # (файл, имя, crop x, y, w, h)
     ('g1.jpg', 'v2_pleat', (90, 0, 864, 1537)),      # бежевый топ, белая плиссе, красные туфли
     ('g2.jpg', 'v2_park', (512, 0, 4536, 8064)),     # комбинезон в принт, прогулка в парке (со спины)
@@ -67,6 +71,15 @@ def v2():
                         f'scale=in_range=full:out_range=full,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{SOFT},'
                         'scale=in_range=full:out_range=tv,format=yuv420p,fps=30',
                         '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
+    f, n, ss, d = V2_PLEAT
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f, '-an', '-vf',
+                    f'scale=in_range=full:out_range=full,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{SOFT},'
+                    'scale=in_range=full:out_range=tv,format=yuv420p,fps=30',
+                    '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
+    f, n, ss, d = V2_MALL
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f, '-an', '-vf',
+                    f'crop=480:853:120:190,scale=1080:1920:flags=lanczos,{SOFT},format=yuv420p,fps=30',  # ближе: камера далеко
+                    '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
     f, n, ss, d, crop = V2_DOG
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f, '-an', '-vf',
                     f'{crop},scale=1080:1920:flags=lanczos,{SOFT},format=yuv420p,fps=30',
