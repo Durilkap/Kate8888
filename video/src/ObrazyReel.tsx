@@ -16,16 +16,15 @@ type Shot = {src: string; len: number; vid?: boolean; z?: [number, number]; o?: 
 // z: приближение в начале и в конце; o: точка приближения в начале и в конце (деталь -> образ целиком)
 const HEAD = 176; // чёрная шапка с хуком над кадром (версия 2 Дня 1): текст не закрывает ни лицо, ни образ
 const DAYS: Record<number, {shots: Shot[]; top: number; tag?: string; slim?: boolean}> = {
-  // День 1, версия 2 (Катя 01.12: прошлые «короткие и непонятные»): образы целиком в движении, по 2,3-3 с, текст строкой сверху;
-  // версия 3 (Катя: «Убери фото, где я иду по лужам, и возраст тоже»): без улицы, хук без «в 42»
-  1: {top: 0, slim: true, shots: [
-    {src: 'r49/v2_ruffle.mp4', len: 75, vid: true, z: [1.0, 1.03]},
-    {src: 'r49/v2_denim.mp4', len: 75, vid: true, z: [1.0, 1.03]},
-    {src: 'r49/v2_pleat.jpg', len: 72, z: [1.05, 1.0], o: ['50% 60%', '50% 60%']},
-    {src: 'r49/v2_knit.mp4', len: 75, vid: true, z: [1.0, 1.03]},
-    {src: 'r49/hall.jpg', len: 72, z: [1.05, 1.0], o: ['50% 60%', '50% 60%']},
-    {src: 'r49/v2_red.mp4', len: 69, vid: true, z: [1.0, 1.03]},
-    {src: 'r49/v2_park.jpg', len: 90, z: [1.0, 1.08], o: ['50% 60%', '50% 60%']}]},
+  // День 1, версия 5 (куратор 01.12: «лучше ролик в движении, каждый кадр длиннее, без фото, и текст высоко»):
+  // только видео, по 3-4 с, текст ниже (по центру ниже лица, как в примерах задания); возраст убран (Катя)
+  1: {top: 1180, shots: [
+    {src: 'r49/v2_ruffle.mp4', len: 120, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_denim.mp4', len: 120, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_knit.mp4', len: 108, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_cream.mp4', len: 96, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_dog.mp4', len: 90, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_red.mp4', len: 114, vid: true, z: [1.0, 1.03]}]},
   2: {top: 50, tag: 'леди 👠', shots: [
     {src: 'r49/street.jpg', len: 120, z: [1.7, 1.0], o: ['45% 92%', '45% 55%']},
     {src: 'r49/hall.jpg', len: 135, z: [1.6, 1.0], o: ['50% 25%', '50% 55%'], compact: true}]},
@@ -90,7 +89,7 @@ export const ObrazyReel: React.FC<{day?: number}> = ({day = 1}) => {
         </div>
       ) : (
       <div style={{position: 'absolute', top: textTop, left: 70, right: 70, textAlign: 'center', fontFamily: FONT, fontWeight: 800, color: '#fff', textShadow: GLOW}}>
-        <div style={{fontSize: 56, lineHeight: 1.18, textWrap: 'balance'} as React.CSSProperties}>Показываю свои образы в 42, пока не стану популярной</div>
+        <div style={{fontSize: 56, lineHeight: 1.18, textWrap: 'balance'} as React.CSSProperties}>Показываю свои образы, пока не стану популярной</div>
         <div style={{marginTop: 26}}>
           <span style={{display: 'inline-block', background: RED, fontSize: 84, lineHeight: 1.1, padding: '8px 34px', borderRadius: 18, textShadow: 'none', verticalAlign: 'middle'}}>День {day}</span>
           {d.tag ? <span style={{marginLeft: 22, fontSize: 48, verticalAlign: 'middle'}}>{d.tag}</span> : null}
