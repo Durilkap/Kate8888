@@ -10,13 +10,22 @@ import {useMontserrat} from './WordCaptions';
 
 const FONT = 'Montserrat, "Noto Color Emoji", sans-serif';
 const GLOW = '0 2px 10px rgba(0,0,0,0.7), 0 0 3px rgba(0,0,0,0.85), 0 0 28px rgba(0,0,0,0.4)';
-type Shot = {src: string; len: number; vid?: boolean; z?: [number, number]; o?: [string, string]; compact?: boolean};
+type Shot = {src: string; len: number; vid?: boolean; z?: [number, number]; o?: [string, string]; compact?: boolean; dy?: number};
+// dy: сдвиг кадра вниз (px); в версии 2 Дня 1 вместо этого чёрная шапка с текстом над кадром (HEAD)
 // compact: только плашка «День N» в углу (в коридоре образ на весь кадр: голова у самого верха, клёш до пола)
 // z: приближение в начале и в конце; o: точка приближения в начале и в конце (деталь -> образ целиком)
-const DAYS: Record<number, {shots: Shot[]; top: number; tag?: string}> = {
-  1: {top: 1180, shots: [
-    {src: 'r49/fur.jpg', len: 42}, {src: 'r49/coat.jpg', len: 42}, {src: 'r49/shirt.jpg', len: 42},
-    {src: 'r49/leather.jpg', len: 42, o: ['70% 40%', '70% 40%']}, {src: 'r49/tulips.jpg', len: 78}]},
+const HEAD = 176; // чёрная шапка с хуком над кадром (версия 2 Дня 1): текст не закрывает ни лицо, ни образ
+const DAYS: Record<number, {shots: Shot[]; top: number; tag?: string; slim?: boolean}> = {
+  // День 1, версия 2 (Катя 01.12: прошлые «короткие и непонятные»): образы целиком в движении, по 2,3-3 с, текст строкой сверху
+  1: {top: 0, slim: true, shots: [
+    {src: 'r49/v2_ruffle.mp4', len: 75, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_denim.mp4', len: 75, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_pleat.jpg', len: 72, z: [1.05, 1.0], o: ['50% 60%', '50% 60%']},
+    {src: 'r49/street.jpg', len: 72, z: [1.05, 1.0], o: ['45% 55%', '45% 55%']},
+    {src: 'r49/v2_knit.mp4', len: 75, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/hall.jpg', len: 72, z: [1.05, 1.0], o: ['50% 60%', '50% 60%']},
+    {src: 'r49/v2_red.mp4', len: 69, vid: true, z: [1.0, 1.03]},
+    {src: 'r49/v2_park.jpg', len: 90, z: [1.0, 1.08], o: ['50% 60%', '50% 60%']}]},
   2: {top: 50, tag: 'леди 👠', shots: [
     {src: 'r49/street.jpg', len: 120, z: [1.7, 1.0], o: ['45% 92%', '45% 55%']},
     {src: 'r49/hall.jpg', len: 135, z: [1.6, 1.0], o: ['50% 25%', '50% 55%'], compact: true}]},
@@ -27,7 +36,7 @@ const DAYS: Record<number, {shots: Shot[]; top: number; tag?: string}> = {
 export const obrazyFrames = (day: number) => DAYS[day].shots.reduce((s, x) => s + x.len, 0);
 export const OBRAZY_FRAMES = obrazyFrames(1);
 
-const ShotView: React.FC<Shot> = ({src, len, vid, z = [1.08, 1.0], o = ['50% 35%', '50% 35%']}) => {
+const ShotView: React.FC<Shot> = ({src, len, vid, z = [1.08, 1.0], o = ['50% 35%', '50% 35%'], dy = 0}) => {
   const f = useCurrentFrame();
   const t = interpolate(f, [0, len], [0, 1], {extrapolateRight: 'clamp'});
   const ease = 1 - Math.pow(1 - t, 2);
@@ -35,7 +44,7 @@ const ShotView: React.FC<Shot> = ({src, len, vid, z = [1.08, 1.0], o = ['50% 35%
   const pop = interpolate(f, [0, 4], [1.04, 1], {extrapolateRight: 'clamp'}); // толчок на смене кадра (под бит)
   const [ax, ay] = o[0].split(' ').map(parseFloat);
   const [bx, by] = o[1].split(' ').map(parseFloat);
-  const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${(sc * pop).toFixed(4)})`,
+  const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 10%', transform: `translateY(${dy}px) scale(${(sc * pop).toFixed(4)})`,
     transformOrigin: `${ax + (bx - ax) * ease}% ${ay + (by - ay) * ease}%`};
   return vid ? <OffthreadVideo src={staticFile(src)} muted style={style} /> : <Img src={staticFile(src)} style={style} />;
 };
@@ -51,6 +60,7 @@ export const ObrazyReel: React.FC<{day?: number}> = ({day = 1}) => {
   const top = textTop < 900;
   return (
     <AbsoluteFill style={{backgroundColor: '#000', overflow: 'hidden'}}>
+      <AbsoluteFill style={d.slim ? {top: HEAD, height: 1920 - HEAD, overflow: 'hidden'} : undefined}>
       {d.shots.map((s, i) => {
         const from = at;
         at += s.len;
@@ -60,9 +70,21 @@ export const ObrazyReel: React.FC<{day?: number}> = ({day = 1}) => {
           </Sequence>
         );
       })}
-      {cur.compact ? null : <AbsoluteFill style={{background: top ? 'linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.28) 18%, rgba(0,0,0,0) 32%)'
+      </AbsoluteFill>
+      {cur.compact || d.slim ? null : <AbsoluteFill style={{background: top ? 'linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.28) 18%, rgba(0,0,0,0) 32%)'
         : 'linear-gradient(180deg, rgba(0,0,0,0) 48%, rgba(0,0,0,0.38) 64%, rgba(0,0,0,0.38) 82%, rgba(0,0,0,0.1) 100%)'}} />}
-      {cur.compact ? (
+      {d.slim ? (
+        <>
+          <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: HEAD, background: '#0d0d0d'}} />
+          <div style={{position: 'absolute', top: 0, height: HEAD, left: 30, right: 30, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            textAlign: 'center', fontFamily: FONT, fontWeight: 800, color: '#fff', fontSize: 52, lineHeight: 1.2}}>
+            <div>
+            Показываю свои образы в 42,<br />пока не стану популярной{' '}
+            <span style={{display: 'inline-block', background: RED, padding: '0 16px', borderRadius: 12}}>День {day}</span>
+            </div>
+          </div>
+        </>
+      ) : cur.compact ? (
         <div style={{position: 'absolute', top: 80, left: 50, fontFamily: FONT, fontWeight: 800, color: '#fff'}}>
           <span style={{display: 'inline-block', background: RED, fontSize: 64, lineHeight: 1.1, padding: '6px 26px', borderRadius: 16}}>День {day}</span>
         </div>

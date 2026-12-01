@@ -39,7 +39,40 @@ NEW_PHOTOS = [
 NEW_CLIPS = [('v1.mp4', 'dog', 0.2, 2.4, 'crop=620:1102:100:0')]  # первые 2 с: идёт к камере; слева за кадром прохожий
 
 
+# День 1, версия 2 (Катя 01.12 о версии 1 и Днях 2-3: «Мне не нравятся. Какие то короткие и непонятные»; это один рилс,
+# не серия на несколько дней): прислала 10 файлов. Образы целиком в движении, по 2,4-3 с, мягкое приближение, без деталей-зумов.
+# Не берём: g4 (старый рилс с чужими надписями и мужчиной на фоне), g5 (коридор с сумками), g8 и g10 (стоит боком, лицо не в камеру).
+NEW2 = 'work/r49/new2'
+SOFT = 'colorbalance=rm=-0.03:bm=0.03:rh=-0.02:bh=0.02,eq=contrast=1.05:saturation=1.0'  # чуть меньше жёлтого (Катя 30.11 про желтизну)
+V2_CLIPS = [  # (файл, имя, начало, длительность): лицо и образ целиком, проверено по кадрам
+    ('g9.mp4', 'v2_ruffle', 2.0, 2.5),   # блузка с воланами, чёрная юбка, бордовые сапоги
+    ('g7.mp4', 'v2_denim', 1.0, 2.5),    # голубая рубашка, белые шорты, ремень
+    ('g6.mp4', 'v2_knit', 12.0, 2.5),    # белое вязаное платье
+    ('g3.mp4', 'v2_red', 12.0, 2.3),     # красный топ, чёрная юбка, взмах волосами
+]
+V2_PHOTOS = [  # (файл, имя, crop x, y, w, h)
+    ('g1.jpg', 'v2_pleat', (90, 0, 864, 1537)),      # бежевый топ, белая плиссе, красные туфли
+    ('g2.jpg', 'v2_park', (512, 0, 4536, 8064)),     # комбинезон в принт, прогулка в парке (со спины)
+]
+
+
+def v2():
+    for f, n, ss, d in V2_CLIPS:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f'{NEW2}/{f}', '-an', '-vf',
+                        f'scale=in_range=full:out_range=full,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,{SOFT},'
+                        'scale=in_range=full:out_range=tv,format=yuv420p,fps=30',
+                        '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
+    for f, n, (x, y, w, h) in V2_PHOTOS:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{NEW2}/{f}', '-vf',
+                        f'crop={w}:{h}:{x}:{y},scale=1080:1920:flags=lanczos,{SOFT}', '-q:v', '2', f'public/r49/{n}.jpg'], check=True)
+    for n in ('street', 'hall'):  # уже подготовлены (номер машины и стенд закрыты), только цвет в общий тон
+        pass
+
+
 def main():
+    import sys
+    if '--v2' in sys.argv:
+        return v2()
     os.makedirs('public/r49', exist_ok=True)
     for f, n, c in PHOTOS:
         cr = f'crop={c[2]}:{c[3]}:{c[0]}:{c[1]},' if c else ''
