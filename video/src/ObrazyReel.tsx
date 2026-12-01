@@ -26,8 +26,8 @@ const DAYS: Record<number, {shots: Shot[]; top: number; tag?: string; slim?: boo
     {src: 'r49/v2_pleatv.mp4', len: 120, vid: true, z: [1.0, 1.03]},  // Катя: «в зеркале в платье», прислала видео вместо фото
     {src: 'r49/v2_knit.mp4', len: 108, vid: true, z: [1.0, 1.03]},
     {src: 'r49/v2_mall.mp4', len: 120, vid: true, z: [1.0, 1.03]},  // Катя прислала: идёт по ТЦ в горчичном лонгсливе (вместо фото в коридоре)
-    {src: 'r49/v2_cream.mp4', len: 96, vid: true, z: [1.0, 1.03]},
-    {src: 'r49/v2_red.mp4', len: 114, vid: true, z: [1.0, 1.03]}]},
+    {src: 'r49/v2_cream.mp4', len: 96, vid: true, z: [1.0, 1.03]}]},
+    // версия 9 (Катя: «не нравится кадр, где я с феном танцую»): в видео с феном вся запись с феном и танцем, кадр убран
   2: {top: 50, tag: 'леди 👠', shots: [
     {src: 'r49/street.jpg', len: 120, z: [1.7, 1.0], o: ['45% 92%', '45% 55%']},
     {src: 'r49/hall.jpg', len: 135, z: [1.6, 1.0], o: ['50% 25%', '50% 55%'], compact: true}]},
