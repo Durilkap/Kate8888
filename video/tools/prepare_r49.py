@@ -54,6 +54,8 @@ V2_PHOTOS = [  # (файл, имя, crop x, y, w, h)
     ('g1.jpg', 'v2_pleat', (90, 0, 864, 1537)),      # бежевый топ, белая плиссе, красные туфли
     ('g2.jpg', 'v2_park', (512, 0, 4536, 8064)),     # комбинезон в принт, прогулка в парке (со спины)
 ]
+# проверка 01.12: в парке у правого края рекламный щит с телефоном и машина вдалеке: закрываем пикселями (x, y, w, h в исходнике)
+V2_HIDE = {'g2.jpg': [(4430, 2290, 430, 250), (4300, 2620, 260, 180)]}
 
 
 def v2():
@@ -63,7 +65,17 @@ def v2():
                         'scale=in_range=full:out_range=tv,format=yuv420p,fps=30',
                         '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
     for f, n, (x, y, w, h) in V2_PHOTOS:
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{NEW2}/{f}', '-vf',
+        src = f'{NEW2}/{f}'
+        if f in V2_HIDE:
+            from PIL import Image
+            im = Image.open(src).convert('RGB')
+            for bx, by, bw, bh in V2_HIDE[f]:
+                reg = im.crop((bx, by, bx + bw, by + bh))
+                reg = reg.resize((max(1, bw // 24), max(1, bh // 24)), Image.BILINEAR).resize((bw, bh), Image.NEAREST)
+                im.paste(reg, (bx, by))
+            src = f'{NEW2}/{f}.hidden.jpg'
+            im.save(src, quality=95)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf',
                         f'crop={w}:{h}:{x}:{y},scale=1080:1920:flags=lanczos,{SOFT}', '-q:v', '2', f'public/r49/{n}.jpg'], check=True)
     for n in ('street', 'hall'):  # уже подготовлены (номер машины и стенд закрыты), только цвет в общий тон
         pass
