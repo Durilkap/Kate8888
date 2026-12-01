@@ -66,6 +66,9 @@ V2_PHOTOS = [  # (файл, имя, crop x, y, w, h)
     ('g1.jpg', 'v2_pleat', (90, 0, 864, 1537)),      # бежевый топ, белая плиссе, красные туфли
     ('g2.jpg', 'v2_park', (512, 0, 4536, 8064)),     # комбинезон в принт, прогулка в парке (со спины)
 ]
+# Катя 01.12: «Можешь ещё эти добавить»: два фото в том же образе (горчичный лонгслив, клёш, платок), коридор с собакой.
+# Идут подряд с фото со спины (hall), как стоп-моушен: спина, поворот, шаг. Полка с флаконом справа срезана.
+V2_HALL = [('work/r49/new5/pose.jpg', 'v2_pose', (112, 0, 1440, 2560)), ('work/r49/new5/walk.jpg', 'v2_walk', (304, 0, 1440, 2560))]
 # проверка 01.12: в парке у правого края рекламный щит с телефоном и машина вдалеке: закрываем пикселями (x, y, w, h в исходнике)
 V2_HIDE = {'g2.jpg': [(4430, 2290, 430, 250), (4300, 2620, 260, 180)]}
 
@@ -93,6 +96,9 @@ def v2():
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', f, '-an', '-vf',
                     f'{crop},scale=1080:1920:flags=lanczos,{SOFT},format=yuv420p,fps=30',
                     '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', '-map_metadata', '-1', f'public/r49/{n}.mp4'], check=True)
+    for src, n, (x, y, w, h) in V2_HALL:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', f'crop={w}:{h}:{x}:{y},scale=1080:1920:flags=lanczos,{SOFT}',
+                        '-q:v', '2', f'public/r49/{n}.jpg'], check=True)
     for f, n, (x, y, w, h) in V2_PHOTOS:
         src = f'{NEW2}/{f}'
         if f in V2_HIDE:
