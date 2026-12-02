@@ -9,21 +9,24 @@ import {useMontserrat} from './WordCaptions';
 
 const FONT = 'Montserrat, "Noto Color Emoji", sans-serif';
 const GLOW = '0 2px 10px rgba(0,0,0,0.7), 0 0 3px rgba(0,0,0,0.85), 0 0 26px rgba(0,0,0,0.4)';
-export const VLOG_HOOK = 'Работаю 5/2, но успеваю всё. Один мой день';
+export const VLOG_HOOK = 'Работаю 5/2, но успеваю всё без спешки. Один мой день';  // Катя 02.12: «Добавь: успеваю всё без спешки»
 type Shot = {src: string; len: number; vid?: boolean; time: string; label: string; o?: string; pan?: boolean};
 // pan: фото шире кадра, камера медленно едет слева направо (собака, я, коты)
 // time: пусто, пока Катя не назовёт своё время
+// время: Катя 02.12 («Подъём в 6:30, в 6:40 стакан воды и завтрак, в 7 массаж лица, в 7:20 занимаюсь на кубиках и отдаю
+// напряжение полу, в 7:40 разворачиваю своё пространство намерений на день, в 8 одеваюсь, тренировка в обеденный перерыв в 12»).
+// 6:40 (вода и завтрак) и 7:40 (намерения) ждут видео; прогулка, работа, цветы и вечер без времени (Катя не назвала)
 export const VLOG_SHOTS: Shot[] = [
-  {src: 'r50/bed.jpg', len: 96, time: '', label: 'Подъём. Ещё 5 минут 😴', pan: true},  // Катя 02.12: фото в кровати с собакой и котами в самое начало
-  {src: 'r50/mat.mp4', len: 72, vid: true, time: '', label: 'Аппликатор'},
-  {src: 'r50/face.mp4', len: 84, vid: true, time: '', label: 'Массаж лица'},
+  {src: 'r50/bed.jpg', len: 96, time: '6:30', label: 'Подъём. Ещё 5 минут 😴', pan: true},
+  {src: 'r50/face.mp4', len: 84, vid: true, time: '7:00', label: 'Массаж лица'},
+  {src: 'r50/wake.mp4', len: 84, vid: true, time: '7:20', label: 'Кубики и отдаю напряжение полу'},
   {src: 'r50/dog.mp4', len: 78, vid: true, time: '', label: 'Прогулка с собакой'},
-  {src: 'r50/suit.mp4', len: 84, vid: true, time: '', label: 'Собираюсь'},
+  {src: 'r50/suit.mp4', len: 84, vid: true, time: '8:00', label: 'Одеваюсь'},
   {src: 'r50/fur.mp4', len: 72, vid: true, time: '', label: 'Шуба, и я готова'},
   {src: 'r50/office.mp4', len: 84, vid: true, time: '', label: 'Работа'},
-  {src: 'r50/gym.jpg', len: 84, time: '', label: 'Тренировка', o: '50% 60%'},  // Катя: на тренировку только ягодицы (присед), планку убрала
+  {src: 'r50/gym.jpg', len: 84, time: '12:00', label: 'Тренировка в обеденный перерыв', o: '50% 60%'},
   {src: 'r50/roses.mp4', len: 36, vid: true, time: '', label: 'Цветы без повода 🌹'},
-  {src: 'r50/evening.jpg', len: 84, time: '', label: 'Вечер дома. И да, я всё успеваю 😏', o: '50% 40%'},
+  {src: 'r50/evening.jpg', len: 84, time: '', label: 'Вечер дома. И да, я всё успеваю без спешки 😏', o: '50% 40%'},
 ];
 export const VLOG_FRAMES = VLOG_SHOTS.reduce((s, x) => s + x.len, 0);
 const HOOK_TO = 84;
