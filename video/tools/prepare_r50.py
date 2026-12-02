@@ -42,8 +42,8 @@ def main():
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920',
                         '-q:v', '2', f'public/r50/{n}.jpg'], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'public/r47/roses.mp4', '-an', '-c', 'copy', 'public/r50/roses.mp4'], check=True)
-    # ужин (Катя 02.12, фото): срезана бумага с названием ресторана сверху слева и бокал справа
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'work/r50/take3/dinner.jpg', '-vf', 'crop=787:1400:347:600,scale=1080:1920:flags=lanczos',
+    # ужин (Катя 02.12, фото 1920x2560): только тарелка, бумага с названием ресторана вверху целиком за кадром (проверка 02.12)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'work/r50/take3/dinner.jpg', '-vf', 'crop=820:1458:480:770,scale=1080:1920:flags=lanczos',
                     '-q:v', '2', 'public/r50/dinner.jpg'], check=True)
     # прогулка с собакой после работы (Катя 02.12 прислала вечернее видео): убегает вперёд, потом собака бежит к камере
     for n, ss, d in (('walk1', 4.0, 2.5), ('walk2', 10.2, 1.6)):
