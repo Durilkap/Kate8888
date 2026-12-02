@@ -10,29 +10,32 @@ import {useMontserrat} from './WordCaptions';
 const FONT = 'Montserrat, "Noto Color Emoji", sans-serif';
 const GLOW = '0 2px 10px rgba(0,0,0,0.7), 0 0 3px rgba(0,0,0,0.85), 0 0 26px rgba(0,0,0,0.4)';
 export const VLOG_HOOK = 'Работаю 5/2, но успеваю всё. Один мой день';
-type Shot = {src: string; len: number; vid?: boolean; time: string; label: string; o?: string};
+type Shot = {src: string; len: number; vid?: boolean; time: string; label: string; o?: string; pan?: boolean};
+// pan: фото шире кадра, камера медленно едет слева направо (собака, я, коты)
 // time: пусто, пока Катя не назовёт своё время
 export const VLOG_SHOTS: Shot[] = [
-  {src: 'r50/wake.mp4', len: 84, vid: true, time: '', label: 'Подъём. Ещё 5 минут 😴'},
+  {src: 'r50/bed.jpg', len: 96, time: '', label: 'Подъём. Ещё 5 минут 😴', pan: true},  // Катя 02.12: фото в кровати с собакой и котами в самое начало
   {src: 'r50/mat.mp4', len: 72, vid: true, time: '', label: 'Аппликатор'},
   {src: 'r50/face.mp4', len: 84, vid: true, time: '', label: 'Массаж лица'},
   {src: 'r50/dog.mp4', len: 78, vid: true, time: '', label: 'Прогулка с собакой'},
   {src: 'r50/suit.mp4', len: 84, vid: true, time: '', label: 'Собираюсь'},
   {src: 'r50/fur.mp4', len: 72, vid: true, time: '', label: 'Шуба, и я готова'},
   {src: 'r50/office.mp4', len: 84, vid: true, time: '', label: 'Работа'},
-  {src: 'r50/plank.mp4', len: 40, vid: true, time: '', label: 'Тренировка'},
-  {src: 'r50/gym.jpg', len: 60, time: '', label: 'Тренировка', o: '50% 50%'},
+  {src: 'r50/gym.jpg', len: 84, time: '', label: 'Тренировка', o: '50% 60%'},  // Катя: на тренировку только ягодицы (присед), планку убрала
   {src: 'r50/roses.mp4', len: 36, vid: true, time: '', label: 'Цветы без повода 🌹'},
   {src: 'r50/evening.jpg', len: 84, time: '', label: 'Вечер дома. И да, я всё успеваю 😏', o: '50% 40%'},
 ];
 export const VLOG_FRAMES = VLOG_SHOTS.reduce((s, x) => s + x.len, 0);
 const HOOK_TO = 84;
 
-const ShotView: React.FC<Shot> = ({src, len, vid, o = '50% 40%'}) => {
+const ShotView: React.FC<Shot> = ({src, len, vid, o = '50% 40%', pan}) => {
   const f = useCurrentFrame();
   const sc = interpolate(f, [0, len], [1.0, 1.05]);
   const pop = interpolate(f, [0, 4], [1.04, 1], {extrapolateRight: 'clamp'});
-  const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${(sc * pop).toFixed(4)})`, transformOrigin: o};
+  const px = interpolate(f, [0, len], [0, 100]);
+  const style: React.CSSProperties = pan
+    ? {width: '100%', height: '100%', objectFit: 'cover', objectPosition: `${px.toFixed(2)}% 50%`}
+    : {width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${(sc * pop).toFixed(4)})`, transformOrigin: o};
   return vid ? <OffthreadVideo src={staticFile(src)} muted style={style} /> : <Img src={staticFile(src)} style={style} />;
 };
 
