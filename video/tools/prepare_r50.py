@@ -15,18 +15,20 @@ SOFT = 'colorbalance=rm=-0.03:bm=0.03:rh=-0.02:bh=0.02,eq=contrast=1.05:saturati
 CLIPS = [  # (файл, имя, начало, длительность, доп. кадрирование до вписывания)
     # Катя 02.12: «Выбери лучшие кадры, возьми ещё тренировку и собаку», «Смотри, чтобы лицо везде было в красивом ракурсе»:
     # кадры с камерой снизу (выхожу из дома, аппликатор на коленях) убраны
-    (f'{T}/v3.mp4', 'wake', 40.0, 3.0, ''),       # утро: лежу на полу, рядом собака (сверху)
+    (f'{T}/v3.mp4', 'wake', 38.6, 5.0, ''),       # 7:20 отдаю напряжение полу: лёжа на спине, рядом собака (сверху); Катя: «на полу длиннее»
     (f'{T}/v2.mp4', 'mat', 3.4, 2.6, ''),         # аппликатор, лёжа, сбоку
-    (f'{T}/v5.mp4', 'face', 7.0, 3.0, ''),        # самомассаж лица, камера прямо
+    (f'{T}/v5.mp4', 'face', 17.6, 2.6, ''),       # 7:00 массаж лица: кадр из самого конца (Катя), руки опускаются, лицо спокойное
     ('work/r49/new/v1.mp4', 'dog', 0.2, 2.8, 'crop=620:1102:100:0,'),  # прогулка с собакой (прохожий слева срезан)
     (f'{T}/v1.mp4', 'suit', 8.4, 3.0, ''),        # собираюсь: зелёный костюм, ремень
     (f'{T}/v1.mp4', 'fur', 56.0, 2.6, ''),        # синяя шуба поверх костюма
     ('work/r50/take2/w1.mov', 'office', 6.3, 3.0, 'crop=771:1371:150:500,'),  # работа: только вид сбоку (Катя 02.12), 6,3-9,3 с; потолок и монитор срезаны
-    (f'{T}/v6.mp4', 'plank', 1.9, 1.4, ''),       # тренировка дома: планка, профиль
+    (f'{T}/v6.mp4', 'cubes1', 4.0, 1.4, ''),      # 7:20 на животе, упражнения для лица на кубиках, щека на кубике
+    (f'{T}/v6.mp4', 'cubes2', 9.1, 1.4, ''),      # то же, второй заход
+    ('work/r50/take3/z1.mp4', 'water', 11.0, 2.6, ''),      # 6:40 стакан воды (кухня)
+    ('work/r50/take3/z1.mp4', 'breakfast', 40.0, 2.1, ''),  # 6:40 завтрак
 ]
 PHOTOS = [  # (файл, имя)
     ('public/r49/gym.jpg', 'gym'),             # зал (студия, коврик с названием и зеркало с тренером срезаны)
-    ('public/r49/v2_walk.jpg', 'evening'),     # вечер дома: горчичный лонгслив, шаг с улыбкой
 ]
 
 
@@ -40,6 +42,25 @@ def main():
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920',
                         '-q:v', '2', f'public/r50/{n}.jpg'], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'public/r47/roses.mp4', '-an', '-c', 'copy', 'public/r50/roses.mp4'], check=True)
+    # ужин (Катя 02.12, фото): срезана бумага с названием ресторана сверху слева и бокал справа
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'work/r50/take3/dinner.jpg', '-vf', 'crop=787:1400:347:600,scale=1080:1920:flags=lanczos',
+                    '-q:v', '2', 'public/r50/dinner.jpg'], check=True)
+    # прогулка с собакой после работы (Катя 02.12 прислала вечернее видео): убегает вперёд, потом собака бежит к камере
+    for n, ss, d in (('walk1', 4.0, 2.5), ('walk2', 10.2, 1.6)):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(d), '-i', 'work/r50/take3/dog2.mp4', '-an', '-vf',
+                        f'scale=1080:1920:flags=lanczos,{SOFT},format=yuv420p,fps=30', '-c:v', 'libx264', '-crf', '15', '-preset', 'medium',
+                        f'public/r50/{n}.mp4'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'public/r50/walk1.mp4', '-i', 'public/r50/walk2.mp4', '-filter_complex',
+                    '[0:v][1:v]concat=n=2:v=1[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', 'public/r50/walk.mp4'], check=True)
+    # вечер в кровати с собакой и котами (фото Кати): полка с фотографиями людей сверху и пульт справа срезаны
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'work/r50/take3/night.jpg', '-vf', 'crop=1280:2276:0:300,scale=1080:1920:flags=lanczos',
+                    '-q:v', '2', 'public/r50/night.jpg'], check=True)
+    # вода и завтрак одним клипом (одна подпись 6:40)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'public/r50/water.mp4', '-i', 'public/r50/breakfast.mp4', '-filter_complex',
+                    '[0:v][1:v]concat=n=2:v=1[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', 'public/r50/morning.mp4'], check=True)
+    # кубики: два захода подряд одним клипом
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'public/r50/cubes1.mp4', '-i', 'public/r50/cubes2.mp4', '-filter_complex',
+                    '[0:v][1:v]concat=n=2:v=1[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '15', '-preset', 'medium', 'public/r50/cubes.mp4'], check=True)
     print('видео', len(CLIPS), 'фото', len(PHOTOS))
 
 
