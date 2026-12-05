@@ -7,7 +7,7 @@ import {useInter400} from './EsliByReel';
 // Видео: версия 1-3 прогулка в ТЦ лицом к камере (work/r49/new3/m1.mp4), версия 4 со спины (Катя 05.12, work/r51/take/back.mov:
 // 0,4-4,4 с и 25,3-27,35 с, в конце оборачивается; дальше в кадр входит прохожий, обрезано). Без звука: трендовую музыку Катя ставит в Instagram.
 
-export const SOVET_FRAMES = 181;  // версия 4: видео со спины (Катя 05.12), 4 с + 2 с; было 240 для ТЦ лицом
+export const SOVET_FRAMES = 186;  // версия 5 (Катя: «больше нравится, где я не поворачиваюсь»): один кусок со спины 0,4-6,6 с;  // версия 4: видео со спины (Катя 05.12), 4 с + 2 с; было 240 для ТЦ лицом
 export const SOVET_TEXT = 'Не приходите ко мне за спокойным и взвешенным советом. Я за развод, блокировку родственников, сожжённые мосты, исчезновение по-английски и, иногда, немножко хаоса 😏';  // Катя 05.12: «текст, близкий к тексту чужого рилса» (концовка своя: «хаоса» вместо «криминала»)
 
 export const SovetReel: React.FC<{text?: string}> = ({text = SOVET_TEXT}) => {
@@ -15,7 +15,7 @@ export const SovetReel: React.FC<{text?: string}> = ({text = SOVET_TEXT}) => {
   const f = useCurrentFrame();
   const sc = interpolate(f, [0, SOVET_FRAMES], [1.0, 1.04]);
   // в конце Катя оборачивается к камере: текст плавно уходит, чтобы не закрыть лицо
-  const ta = interpolate(f, [146, 154], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const ta = 1;  // версия 5: Катя не оборачивается, текст до конца
   return (
     <AbsoluteFill style={{backgroundColor: '#000', overflow: 'hidden'}}>
       <OffthreadVideo src={staticFile('r51/back.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${sc.toFixed(4)})`}} />
